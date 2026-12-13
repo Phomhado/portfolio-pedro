@@ -16,6 +16,13 @@ export function useGitHubStats() {
     commits: 'loading',
   });
 
+  const [attempt, setAttempt] = useState(0);
+
+  function retry() {
+    setStats({ repos: 'loading', commits: 'loading' });
+    setAttempt(value => value + 1);
+  }
+
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
@@ -43,7 +50,7 @@ export function useGitHubStats() {
       window.clearTimeout(timeoutId);
       controller.abort();
     };
-  }, []);
+  }, [attempt]);
 
-  return stats;
+  return { ...stats, retry };
 }

@@ -33,12 +33,7 @@ export const CONTACT_INFO: ContactInfo[] = [
 ];
 
 export const NAV_ITEMS: NavItem[] = [
-  {
-    href: '/experience',
-    label: 'Experience'
-  },
-  {
-    href: '/projects',
-    label: 'Projects'
-  }
-]; 
+  { href: '/projects', label: 'work' },
+  { href: '/experience', label: 'experience' },
+  { href: '/#about', label: 'about' },
+];

@@ -1,6 +1,6 @@
 # Pedro Oliveira's Portfolio
 
-Personal portfolio website with a brutalist modern design — raw, bold, high-contrast, and full of animations.
+Portfolio for Pedro Henrique Oliveira, a frontend engineer specializing in React, Next.js, and TypeScript, with experience across the stack. The site includes selected engineering case studies, professional experience, and a web résumé.
 
 ## Tech Stack
 
@@ -9,18 +9,15 @@ Personal portfolio website with a brutalist modern design — raw, bold, high-co
 - **Styling**: [Tailwind CSS 4](https://tailwindcss.com/) + CSS custom properties
 - **Animations**: [Framer Motion 12](https://www.framer.com/motion/)
 - **Icons**: [React Icons](https://react-icons.github.io/react-icons/)
-- **Fonts**: IBM Plex Mono (headings) + Space Grotesk (body)
+- **Fonts**: IBM Plex Mono, self-hosted with Next.js
 
 ## Features
 
-- Custom cursor with spring physics and blend mode effects
-- Text scramble animation on hero name
-- Magnetic buttons with motion values
-- Clip-path reveal animations
-- Scroll progress bar
-- Animated marquee strip
-- SVG grain overlay
-- Full-screen mobile navigation with stagger animation
+- Selected work with an expandable Sentinel dashboard preview
+- Professional experience, technical expertise, and a printable web résumé
+- Keyboard-accessible navigation and contact dialogs
+- Local time in Curitiba and GitHub contribution totals
+- Scroll progress and subtle transitions with reduced-motion support
 
 ## Development
 
@@ -35,7 +32,7 @@ Visit `http://localhost:3000`.
 
 ## Contact
 
-- [LinkedIn](https://www.linkedin.com/in/pedro-henrique-de-oliveira-b4b984239)
+- [LinkedIn](https://www.linkedin.com/in/pedro-he-oli-dev)
 - [GitHub](https://github.com/Phomhado)
 - pedro.he.oli10@gmail.com
 

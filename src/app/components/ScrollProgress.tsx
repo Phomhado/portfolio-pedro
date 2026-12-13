@@ -1,23 +1,9 @@
 'use client';
 
-import { useScroll, useSpring, motion } from 'framer-motion';
+import { motion, useScroll } from 'framer-motion';
 
 export default function ScrollProgress() {
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001,
-  });
 
-  return (
-    <motion.div
-      className="fixed top-0 left-0 right-0 pointer-events-none z-[100] origin-left"
-      style={{
-        scaleX,
-        height: '2px',
-        background: 'var(--accent-r)',
-      }}
-    />
-  );
+  return <motion.div aria-hidden className="progress" style={{ scaleX: scrollYProgress }} />;
 }
