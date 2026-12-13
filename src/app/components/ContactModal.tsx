@@ -7,6 +7,7 @@ import Modal from './Modal';
 interface ContactModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onAfterClose?: () => void;
 }
 
 export default function ContactModal(props: ContactModalProps) {

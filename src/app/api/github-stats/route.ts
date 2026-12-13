@@ -1,80 +1,56 @@
-const ACCOUNT = 'phomhado';
+import { unstable_cache } from 'next/cache';
+import { loadActivity, loadRepos, loadStars, UpstreamFailure } from './upstream';
 
-interface Profile {
-  viewer: {
-    login: string;
-    repositories: { totalCount: number };
-    contributionsCollection: { contributionYears: number[] };
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+function cachedSource<T>(name: string, load: () => Promise<T>) {
+  let pending: Promise<T> | undefined;
+  let failure: UpstreamFailure | undefined;
+  const cached = unstable_cache(async () => {
+    if (failure && failure.retryAt > Date.now()) throw failure;
+    pending ??= load().catch((error: unknown) => {
+      if (error instanceof UpstreamFailure) failure = error;
+      throw error;
+    }).finally(() => { pending = undefined; });
+    return pending;
+  }, ['portfolio-github-v1', name], { revalidate: 2700 });
+
+  return async () => {
+    try {
+      return { value: await cached(), retryAt: 0 };
+    } catch (error) {
+      if (error instanceof UpstreamFailure) return { value: null, retryAt: error.retryAt, error };
+      console.error(JSON.stringify({ event: 'github_activity_failure', source: name, reason: 'unexpected_internal_error' }));
+      return { value: null, retryAt: Date.now() + 60_000 };
+    }
   };
 }
 
-async function githubQuery<T>(token: string, query: string): Promise<T> {
-  const response = await fetch('https://api.github.com/graphql', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ query }),
-    cache: 'no-store',
-    signal: AbortSignal.timeout(6000),
-  });
-  if (!response.ok) throw new Error('GitHub request failed');
-
-  const result: { data?: T; errors?: unknown[] } = await response.json();
-  if (!result.data || result.errors?.length) throw new Error('GitHub query failed');
-  return result.data;
-}
+const getRepos = cachedSource('repos', loadRepos);
+const getStars = cachedSource('stars', loadStars);
+const getActivity = cachedSource('activity', loadActivity);
 
 export async function GET() {
-  const token = process.env.GITHUB_TOKEN;
-  if (!token) return Response.json({ repos: null, commits: null }, { status: 503 });
+  const [repos, stars, activity] = await Promise.all([getRepos(), getStars(), getActivity()]);
+  const contributions = activity.value ?? activity.error?.partial;
+  const full = repos.value !== null && stars.value !== null && activity.value !== null;
+  const unavailable = repos.value === null && stars.value === null
+    && contributions?.commits == null && contributions?.calendar == null;
+  const retryAfter = Math.max(0, Math.ceil((Math.max(repos.retryAt, stars.retryAt, activity.retryAt) - Date.now()) / 1000));
 
-  let repos: number | null = null;
-  let commits: number | null = null;
-
-  try {
-    const { viewer } = await githubQuery<Profile>(token, `{
-      viewer {
-        login
-        repositories(first: 1, ownerAffiliations: [OWNER]) { totalCount }
-        contributionsCollection { contributionYears }
-      }
-    }`);
-    if (viewer.login.toLowerCase() !== ACCOUNT) throw new Error('Unexpected GitHub account');
-
-    repos = viewer.repositories.totalCount;
-    const now = new Date();
-    const years = [...new Set(viewer.contributionsCollection.contributionYears)];
-    if (years.some((year) => !Number.isInteger(year) || year < 2008 || year > now.getUTCFullYear())) {
-      throw new Error('Unexpected GitHub contribution year');
-    }
-
-    commits = 0;
-    if (years.length) {
-      // GitHub limits contribution queries to a year at a time.
-      const fields = years.map((year) => {
-        const from = new Date(Date.UTC(year, 0, 1)).toISOString();
-        const to = new Date(Math.min(Date.UTC(year + 1, 0, 1) - 1000, now.getTime())).toISOString();
-        return `year${year}: contributionsCollection(from: "${from}", to: "${to}") {
-          totalCommitContributions
-        }`;
-      });
-      const history = await githubQuery<{
-        viewer: Record<string, { totalCommitContributions: number }>;
-      }>(token, `{ viewer { ${fields.join('\n')} } }`);
-      commits = years.reduce((total, year) => total + history.viewer[`year${year}`].totalCommitContributions, 0);
-    }
-  } catch {
-    commits = null;
-  }
-
-  return Response.json({ repos, commits }, {
-    status: repos === null ? 502 : 200,
+  return Response.json({
+    repos: repos.value,
+    stars: stars.value,
+    commits: contributions?.commits ?? null,
+    calendar: contributions?.calendar ?? null,
+    period: contributions?.period ?? null,
+  }, {
+    status: unavailable ? 503 : 200,
     headers: {
-      'Cache-Control': repos !== null && commits !== null
-        ? 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600'
-        : 'no-store',
+      'Cache-Control': full ? 'public, max-age=60' : 'no-store',
+      ...(full ? { 'Vercel-CDN-Cache-Control': 's-maxage=2700, stale-while-revalidate=300' } : {}),
+      ...(retryAfter ? { 'Retry-After': String(retryAfter) } : {}),
     },
   });
 }

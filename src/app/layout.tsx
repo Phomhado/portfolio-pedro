@@ -3,6 +3,7 @@ import { IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import MotionProvider from "./motion/MotionProvider";
 import ScrollProgress from "./components/ScrollProgress";
 import { CONTACT_INFO } from "@/constants";
 
@@ -48,12 +49,14 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }}
         />
         <a className="skip" href="#main">Skip to content</a>
-        <ScrollProgress />
-        <div className="container">
-          <Header />
-          {children}
-          <Footer />
-        </div>
+        <MotionProvider>
+          <ScrollProgress />
+          <div className="container">
+            <Header />
+            {children}
+            <Footer />
+          </div>
+        </MotionProvider>
       </body>
     </html>
   );

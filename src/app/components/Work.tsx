@@ -1,3 +1,4 @@
+import Reveal from '../motion/Reveal';
 import Link from 'next/link';
 import { FiArrowRight, FiArrowUpRight } from 'react-icons/fi';
 import { PROJECTS } from '@/constants/projects';
@@ -12,7 +13,7 @@ export default function Work({ full = false }: { full?: boolean }) {
 
   return (
     <>
-      <article className="feature" id={sentinel.id}>
+      <Reveal as="article" className="feature" id={sentinel.id}>
         <Preview image={dashboard} title="Sentinel dashboard" alt="Sentinel’s CPU load, memory usage and disk usage display" />
         <div>
           <Heading>{sentinel.title}</Heading>
@@ -25,9 +26,9 @@ export default function Work({ full = false }: { full?: boolean }) {
             <a href={sentinel.githubUrl} className="inline-link">GitHub <FiArrowUpRight aria-hidden /></a>
           </div>
         </div>
-      </article>
+      </Reveal>
       {projects.map(project => project.id === 'todo-webapp' ? (
-        <article className="feature board" id={project.id} key={project.id}>
+        <Reveal as="article" className="feature board" id={project.id} key={project.id}>
           <Preview image={board} title="Kanban board" alt="An empty task board with To Do, Doing, Test, and Done columns" />
           <div>
             <Heading>{project.title}</Heading>
@@ -35,9 +36,9 @@ export default function Work({ full = false }: { full?: boolean }) {
             <p className="annotation">{project.technologies.join(' · ')}</p>
             <a className="inline-link" href={project.githubUrl}>GitHub <FiArrowUpRight aria-hidden /></a>
           </div>
-        </article>
+        </Reveal>
       ) : (
-        <article className="project-row" key={project.id} id={project.id}>
+        <Reveal as="article" className="project-row" key={project.id} id={project.id}>
           <div>
             <Heading>{project.title}</Heading>
             <p className="annotation">{project.context}</p>
@@ -53,7 +54,7 @@ export default function Work({ full = false }: { full?: boolean }) {
               Case study <FiArrowRight aria-hidden />
             </Link>
           )}
-        </article>
+        </Reveal>
       ))}
     </>
   );

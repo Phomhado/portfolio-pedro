@@ -1,3 +1,4 @@
+import Reveal from '../motion/Reveal';
 const categories = [
   {
     title: 'Frontend engineering',
@@ -19,16 +20,16 @@ const categories = [
 export default function Skills() {
   return (
     <section id="skills">
-      <h2>technical expertise</h2>
+      <Reveal as="h2">technical expertise</Reveal>
       <p>Frontend by specialization. Full-stack by capability.</p>
       {categories.map(({ title, description, tools }) => (
-        <div className="skill" key={title}>
+        <Reveal className="skill" key={title}>
           <h3>{title}</h3>
           <div>
             <p>{description}</p>
             <p className="annotation">{tools}</p>
           </div>
-        </div>
+        </Reveal>
       ))}
     </section>
   );

@@ -23,6 +23,7 @@ export interface NavItem {
 export interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onAfterClose?: () => void;
   children: ReactNode;
   title?: string;
-} 
+}

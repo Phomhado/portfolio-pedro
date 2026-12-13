@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { FiArrowUpRight, FiMenu } from 'react-icons/fi';
 import { NAV_ITEMS } from '@/constants';
 import ContactModal from './ContactModal';
@@ -10,6 +10,8 @@ import Modal from './Modal';
 
 export default function Header() {
   const [panel, setPanel] = useState<'contact' | 'menu' | null>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const contactFromMenu = useRef(false);
   const pathname = usePathname();
   const close = () => setPanel(null);
 
@@ -20,7 +22,10 @@ export default function Header() {
           {label}
         </Link>
       ))}
-      <button onClick={() => setPanel('contact')} aria-haspopup="dialog">
+      <button onClick={() => {
+        contactFromMenu.current = panel === 'menu';
+        setPanel('contact');
+      }} aria-haspopup="dialog">
         contact <FiArrowUpRight aria-hidden />
       </button>
     </nav>
@@ -33,13 +38,15 @@ export default function Header() {
         pedroheoli.dev
       </Link>
       {links}
-      <button className="menu" onClick={() => setPanel('menu')} aria-haspopup="dialog">
+      <button ref={menuButton} className="menu" onClick={() => setPanel('menu')} aria-haspopup="dialog">
         menu <FiMenu aria-hidden />
       </button>
       <Modal isOpen={panel === 'menu'} onClose={close} title="navigation">
         {links}
       </Modal>
-      <ContactModal isOpen={panel === 'contact'} onClose={close} />
+      <ContactModal isOpen={panel === 'contact'} onClose={close} onAfterClose={() => {
+        if (contactFromMenu.current) menuButton.current?.focus();
+      }} />
     </header>
   );
 }

@@ -1,9 +1,11 @@
 'use client';
 
-import { motion, useScroll } from 'framer-motion';
+import { m, useScroll, useSpring } from 'framer-motion';
+import { progressSpring } from '../motion/tokens';
 
 export default function ScrollProgress() {
   const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, progressSpring);
 
-  return <motion.div aria-hidden className="progress" style={{ scaleX: scrollYProgress }} />;
+  return <m.div aria-hidden className="progress" style={{ scaleX }} />;
 }

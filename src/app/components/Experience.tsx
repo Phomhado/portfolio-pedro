@@ -1,3 +1,4 @@
+import Reveal from '../motion/Reveal';
 import { employer, experience } from '@/constants/experience';
 
 interface ExperienceProps {
@@ -12,7 +13,7 @@ export default function Experience({ full = false, standalone = false }: Experie
     <>
       <Employer>{employer}</Employer>
       {experience.map(({ title, dates, contributions }) => (
-        <article key={title} className="job">
+        <Reveal as="article" key={title} className="job">
           <div>
             <Role>{title}</Role>
             <p className="annotation">{dates}</p>
@@ -20,7 +21,7 @@ export default function Experience({ full = false, standalone = false }: Experie
           <ul className="contributions">
             {(full ? contributions : contributions.slice(0, 2)).map(item => <li key={item}>{item}</li>)}
           </ul>
-        </article>
+        </Reveal>
       ))}
     </>
   );
